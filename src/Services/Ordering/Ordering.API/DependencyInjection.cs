@@ -11,6 +11,8 @@ public static class DependencyInjection
         IConfiguration configuration)
     {
         services.AddCarter();
+        services.AddEndpointsApiExplorer();
+        services.AddSwaggerGen();
         services.AddExceptionHandler<CustomExceptionHandler>();
 
         return services;
@@ -18,6 +20,8 @@ public static class DependencyInjection
 
     public static WebApplication UseApiServices(this WebApplication app)
     {
+        app.UseSwagger();
+        app.UseSwaggerUI();
         app.MapCarter();
         app.UseExceptionHandler(options => { });
         app.UseHealthChecks("/health", new HealthCheckOptions

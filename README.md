@@ -21,3 +21,5 @@ cd src && aspire run
 ```
 
 The AppHost starts all four services (Catalog, Basket, Discount, Ordering) together with PostgreSQL, Redis, RabbitMQ and SQL Server. Connection strings and service endpoints are injected by Aspire, so no manual port/credential setup is needed.
+
+Catalog, Basket and Ordering expose interactive Swagger UI at `/swagger` on their Aspire-assigned endpoints (and OpenAPI JSON at `/swagger/v1/swagger.json`). Discount is a gRPC-only service and has no Swagger UI.
