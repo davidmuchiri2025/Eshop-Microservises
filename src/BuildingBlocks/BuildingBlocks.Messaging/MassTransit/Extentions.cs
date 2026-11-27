@@ -1,4 +1,5 @@
 ﻿using BuildingBlocks.Messaging.MassTransit;
+using MassTransit;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
@@ -18,11 +19,23 @@ public static class Extentions
 
             config.UsingRabbitMq((context, configurator) =>
             {
-                configurator.Host(new Uri(configuration["MessageBroker:Host"]!), host =>
+                // Aspire injects a complete connection string (including credentials);
+                // fall back to the explicit host/user/password settings for local runs.
+                var connectionString = configuration.GetConnectionString("MessageBroker");
+
+                if (connectionString is not null)
                 {
-                    host.Username(configuration["MessageBroker:UserName"]);
-                    host.Password(configuration["MessageBroker:Password"]);
-                });
+                    configurator.Host(new Uri(connectionString));
+                }
+                else
+                {
+                    configurator.Host(new Uri(configuration["MessageBroker:Host"]!), host =>
+                    {
+                        host.Username(configuration["MessageBroker:UserName"]!);
+                        host.Password(configuration["MessageBroker:Password"]!);
+                    });
+                }
+
                 configurator.ConfigureEndpoints(context);
             });
         });
