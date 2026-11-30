@@ -4,6 +4,9 @@ var builder = DistributedApplication.CreateBuilder(args);
 var postgres = builder.AddPostgres("postgres").WithDataVolume();
 var catalogDb = postgres.AddDatabase("catalogdb");
 var basketDb = postgres.AddDatabase("basketdb");
+var authDb = postgres.AddDatabase("authdb");
+
+var jwtSecret = builder.AddParameter("jwt-secret", secret: true);
 
 var redis = builder.AddRedis("redis").WithDataVolume();
 var rabbitmq = builder.AddRabbitMQ("rabbitmq").WithDataVolume();
@@ -11,29 +14,56 @@ var rabbitmq = builder.AddRabbitMQ("rabbitmq").WithDataVolume();
 var sqlServer = builder.AddSqlServer("sqlserver").WithDataVolume();
 var orderingDb = sqlServer.AddDatabase("orderingdb");
 
+var jwtIssuer = builder.AddParameter("jwt-issuer");
+var jwtAudience = builder.AddParameter("jwt-audience");
+var adminEmail = builder.AddParameter("auth-admin-email");
+var adminPassword = builder.AddParameter("auth-admin-password", secret: true);
+
+var auth = builder.AddDotnetProject("auth", "../Services/Auth/Auth.API/Auth.API.csproj")
+       .WithReference(authDb, connectionName: "Database")
+       .WithEnvironment("Jwt__Issuer", jwtIssuer)
+       .WithEnvironment("Jwt__Audience", jwtAudience)
+       .WithEnvironment("Jwt__SecretKey", jwtSecret)
+       .WithEnvironment("AuthSeed__Admin__Email", adminEmail)
+       .WithEnvironment("AuthSeed__Admin__Password", adminPassword)
+       .WithHttpHealthCheck("/health")
+       .WaitFor(authDb);
+
 var discount = builder.AddDotnetProject("discount", "../Services/Discount/Discount.Grpc/Discount.Grpc.csproj");
 
 builder.AddDotnetProject("catalog", "../Services/Catalog/Catalog_API/Catalog.API.csproj")
        .WithReference(catalogDb, connectionName: "Database")
+       .WithEnvironment("Jwt__Issuer", jwtIssuer)
+       .WithEnvironment("Jwt__Audience", jwtAudience)
+       .WithEnvironment("Jwt__SecretKey", jwtSecret)
        .WithHttpHealthCheck("/health")
-       .WaitFor(catalogDb);
+       .WaitFor(catalogDb)
+       .WaitFor(auth);
 
 builder.AddDotnetProject("basket", "../Basket/Basket.API/Basket.API.csproj")
        .WithReference(basketDb, connectionName: "Database")
        .WithReference(redis, connectionName: "Redis")
        .WithReference(rabbitmq, connectionName: "MessageBroker")
        .WithEnvironment("GrpcSettings__DiscountUrl", discount.GetEndpoint("https"))
+       .WithEnvironment("Jwt__Issuer", jwtIssuer)
+       .WithEnvironment("Jwt__Audience", jwtAudience)
+       .WithEnvironment("Jwt__SecretKey", jwtSecret)
        .WithHttpHealthCheck("/health")
        .WaitFor(basketDb)
        .WaitFor(redis)
        .WaitFor(rabbitmq)
-       .WaitFor(discount);
+       .WaitFor(discount)
+       .WaitFor(auth);
 
 builder.AddDotnetProject("ordering", "../Services/Ordering/Ordering.API/Ordering.API.csproj")
        .WithReference(orderingDb, connectionName: "Database")
        .WithReference(rabbitmq, connectionName: "MessageBroker")
+       .WithEnvironment("Jwt__Issuer", jwtIssuer)
+       .WithEnvironment("Jwt__Audience", jwtAudience)
+       .WithEnvironment("Jwt__SecretKey", jwtSecret)
        .WithHttpHealthCheck("/health")
        .WaitFor(orderingDb)
-       .WaitFor(rabbitmq);
+       .WaitFor(rabbitmq)
+       .WaitFor(auth);
 
 builder.Build().Run();

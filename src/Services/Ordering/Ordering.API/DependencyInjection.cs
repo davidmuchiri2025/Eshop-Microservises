@@ -1,3 +1,4 @@
+using BuildingBlocks.Authentication;
 using BuildingBlocks.Exceptions.Handler;
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -12,7 +13,8 @@ public static class DependencyInjection
     {
         services.AddCarter();
         services.AddEndpointsApiExplorer();
-        services.AddSwaggerGen();
+        services.AddJwtSwagger();
+        services.AddJwtAuthentication(configuration);
         services.AddExceptionHandler<CustomExceptionHandler>();
 
         return services;
@@ -22,12 +24,14 @@ public static class DependencyInjection
     {
         app.UseSwagger();
         app.UseSwaggerUI();
-        app.MapCarter();
         app.UseExceptionHandler(options => { });
+        app.UseJwtAuthentication();
         app.UseHealthChecks("/health", new HealthCheckOptions
         {
             ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
         });
+
+        app.MapCarter();
 
         return app;
     }

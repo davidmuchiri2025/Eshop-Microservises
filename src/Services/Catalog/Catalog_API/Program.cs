@@ -1,3 +1,4 @@
+using BuildingBlocks.Authentication;
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
@@ -15,7 +16,8 @@ builder.Services.AddValidatorsFromAssembly(assembly);
 
 builder.Services.AddCarter();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddJwtSwagger();
+builder.Services.AddJwtAuthentication(builder.Configuration);
 
 builder.Services.AddMarten(opts =>
 {
@@ -35,14 +37,15 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 app.UseSwagger();
 app.UseSwaggerUI();
-app.MapCarter();
-
 app.UseExceptionHandler(options => { });
+app.UseJwtAuthentication();
 
 app.UseHealthChecks("/health",
     new HealthCheckOptions
     {
         ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
     });
+
+app.MapCarter();
 
 app.Run();

@@ -1,14 +1,9 @@
-﻿using BuildingBlocks.Pagination;
-using Microsoft.AspNetCore.Hosting.Server;
+﻿using BuildingBlocks.Authentication;
+using BuildingBlocks.Pagination;
 using Ordering.Application.Orders.Queries.GetOrders;
 
 namespace Ordering.API.Endpoints;
 
-//- Accepts pagination parameters.
-//- Constructs a GetOrdersQuery with these parameters.
-//- Retrieves the data and returns it in a paginated format.
-
-//public record GetOrdersRequest(PaginationRequest PaginationRequest);
 public record GetOrdersResponse(PaginatedResult<OrderDto> Orders);
 
 public class GetOrders : ICarterModule
@@ -19,15 +14,16 @@ public class GetOrders : ICarterModule
         {
             var result = await sender.Send(new GetOrdersQuery(request));
 
-            var response = result.Adapt<GetOrdersResponse>();
-
-            return Results.Ok(response);
+            return Results.Ok(result.Adapt<GetOrdersResponse>());
         })
+        .RequireAuthorization(AuthPolicies.AdminOnly)
         .WithName("GetOrders")
         .Produces<GetOrdersResponse>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
         .ProducesProblem(StatusCodes.Status404NotFound)
         .WithSummary("Get Orders")
-        .WithDescription("Get Orders");
+        .WithDescription("Returns all orders. Admin only.");
     }
 }

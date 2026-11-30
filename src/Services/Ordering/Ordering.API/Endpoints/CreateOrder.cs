@@ -1,12 +1,7 @@
-﻿using Microsoft.AspNetCore.Hosting.Server;
+﻿using BuildingBlocks.Authentication;
 using Ordering.Application.Orders.Commands.CreateOrder;
 
 namespace Ordering.API.Endpoints;
-
-//- Accepts a CreateOrderRequest object.
-//- Maps the request to a CreateOrderCommand.
-//- Uses MediatR to send the command to the corresponding handler.
-//- Returns a response with the created order's ID.
 
 public record CreateOrderRequest(OrderDto Order);
 public record CreateOrderResponse(Guid Id);
@@ -25,10 +20,13 @@ public class CreateOrder : ICarterModule
 
             return Results.Created($"/orders/{response.Id}", response);
         })
+        .RequireAuthorization(AuthPolicies.AdminOnly)
         .WithName("CreateOrder")
         .Produces<CreateOrderResponse>(StatusCodes.Status201Created)
         .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
         .WithSummary("Create Order")
-        .WithDescription("Create Order");
+        .WithDescription("Admin-only manual order creation. Customers should use basket checkout.");
     }
 }

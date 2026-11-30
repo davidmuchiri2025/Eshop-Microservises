@@ -1,4 +1,5 @@
 ﻿
+using BuildingBlocks.Authentication;
 using Microsoft.AspNetCore.Hosting.Server;
 
 namespace Catalog.API.Products.DeleteProduct;
@@ -18,9 +19,12 @@ public class DeleteProductEndpoint : ICarterModule
 
             return Results.Ok(response);
         })
+        .RequireAuthorization(AuthPolicies.AdminOnly)
         .WithName("DeleteProduct")
         .Produces<DeleteProductResponse>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
         .ProducesProblem(StatusCodes.Status404NotFound)
         .WithSummary("Delete Product")
         .WithDescription("Delete Product");

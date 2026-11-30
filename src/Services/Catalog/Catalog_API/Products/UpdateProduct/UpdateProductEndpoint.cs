@@ -1,4 +1,5 @@
 ﻿
+using BuildingBlocks.Authentication;
 using Microsoft.AspNetCore.Hosting.Server;
 
 namespace Catalog.API.Products.UpdateProduct;
@@ -21,9 +22,12 @@ public class UpdateProductEndpoint : ICarterModule
 
                 return Results.Ok(response);
             })
+            .RequireAuthorization(AuthPolicies.AdminOnly)
             .WithName("UpdateProduct")
             .Produces<UpdateProductResponse>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .WithSummary("Update Product")
             .WithDescription("Update Product");

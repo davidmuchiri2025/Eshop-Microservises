@@ -1,12 +1,7 @@
-﻿using Microsoft.AspNetCore.Hosting.Server;
+﻿using BuildingBlocks.Authentication;
 using Ordering.Application.Orders.Commands.UpdateOrder;
 
 namespace Ordering.API.Endpoints;
-
-//- Accepts a UpdateOrderRequest.
-//- Maps the request to an UpdateOrderCommand.
-//- Sends the command for processing.
-//- Returns a success or error response based on the outcome.
 
 public record UpdateOrderRequest(OrderDto Order);
 public record UpdateOrderResponse(bool IsSuccess);
@@ -25,10 +20,13 @@ public class UpdateOrder : ICarterModule
 
             return Results.Ok(response);
         })
+        .RequireAuthorization(AuthPolicies.AdminOnly)
         .WithName("UpdateOrder")
         .Produces<UpdateOrderResponse>(StatusCodes.Status200OK)
         .ProducesProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
         .WithSummary("Update Order")
-        .WithDescription("Update Order");
+        .WithDescription("Updates an order. Admin only.");
     }
 }

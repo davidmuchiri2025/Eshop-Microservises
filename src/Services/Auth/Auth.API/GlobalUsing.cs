@@ -1,0 +1,9 @@
+global using Auth.API.Models;
+global using Auth.API.Services;
+global using BuildingBlocks.Authentication;
+global using BuildingBlocks.Exceptions.Handler;
+global using Carter;
+global using MediatR;
+global using Microsoft.AspNetCore.Authorization;
+global using Microsoft.AspNetCore.Identity;
+global using Microsoft.EntityFrameworkCore;
