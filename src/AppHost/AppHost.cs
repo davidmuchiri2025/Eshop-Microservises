@@ -6,18 +6,23 @@ var catalogDb = postgres.AddDatabase("catalogdb");
 var basketDb = postgres.AddDatabase("basketdb");
 var authDb = postgres.AddDatabase("authdb");
 
-var jwtSecret = builder.AddParameter("jwt-secret", secret: true);
+const string jwtIssuer = "eshop-api";
+const string jwtAudience = "eshop-client";
+const string adminEmail = "admin@eshop.local";
+const string adminPassword = "Admin@12345";
+
+// Generated once and persisted so every service signs/validates tokens with the same strong key.
+var jwtSecret = builder.AddParameter(
+    "jwt-secret",
+    new GenerateParameterDefault { MinLength = 64 },
+    secret: true,
+    persist: true);
 
 var redis = builder.AddRedis("redis").WithDataVolume();
 var rabbitmq = builder.AddRabbitMQ("rabbitmq").WithDataVolume();
 
 var sqlServer = builder.AddSqlServer("sqlserver").WithDataVolume();
 var orderingDb = sqlServer.AddDatabase("orderingdb");
-
-var jwtIssuer = builder.AddParameter("jwt-issuer");
-var jwtAudience = builder.AddParameter("jwt-audience");
-var adminEmail = builder.AddParameter("auth-admin-email");
-var adminPassword = builder.AddParameter("auth-admin-password", secret: true);
 
 var auth = builder.AddDotnetProject("auth", "../Services/Auth/Auth.API/Auth.API.csproj")
        .WithReference(authDb, connectionName: "Database")

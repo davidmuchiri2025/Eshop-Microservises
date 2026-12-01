@@ -31,6 +31,7 @@ public static class DependencyInjection
         services.AddScoped<ITokenService, TokenService>();
 
         services.AddJwtAuthentication(configuration);
+        services.AddEndpointsApiExplorer();
         services.AddJwtSwagger();
         services.AddCarter();
         services.AddExceptionHandler<CustomExceptionHandler>();
