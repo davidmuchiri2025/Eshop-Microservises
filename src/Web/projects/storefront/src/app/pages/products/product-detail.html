@@ -1,0 +1,103 @@
+<div class="page container">
+  @if (loading()) {
+    <div class="detail-grid">
+      <div class="skeleton detail-image-skeleton"></div>
+      <div class="detail-skeleton-copy">
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line short"></div>
+        <div class="skeleton skeleton-block"></div>
+      </div>
+    </div>
+  } @else if (error()) {
+    <div class="empty-state">
+      <h1>Product unavailable</h1>
+      <p>{{ error() }}</p>
+      <a routerLink="/products" class="btn btn-primary">Back to the shop</a>
+    </div>
+  } @else if (product(); as item) {
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <span>/</span>
+      <a routerLink="/products">Shop</a>
+      <span>/</span>
+      <span>{{ item.name }}</span>
+    </nav>
+
+    <div class="detail-grid">
+      <div class="product-image">
+        <img
+          [src]="'/images/' + item.imageFile"
+          [alt]="item.name"
+          (error)="($any($event.target).style.display = 'none')"
+        />
+        <span class="image-badge">{{ item.category[0] }}</span>
+      </div>
+
+      <div class="detail-copy">
+        <div class="meta-row">
+          @for (category of item.category; track category) {
+            <span class="badge badge-neutral">{{ category }}</span>
+          }
+          <span class="badge badge-success">In stock</span>
+        </div>
+
+        <h1>{{ item.name }}</h1>
+        <p class="detail-price">{{ price() }}</p>
+        <p class="description">{{ item.description }}</p>
+
+        <div class="option-group">
+          <span class="field-label">Colour</span>
+          <div class="option-row">
+            @for (option of colors; track option) {
+              <button
+                type="button"
+                class="option"
+                [class.active]="color() === option"
+                (click)="color.set(option)"
+              >
+                {{ option }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="buy-row">
+          <div class="quantity" aria-label="Quantity">
+            <button type="button" (click)="decrease()" aria-label="Decrease quantity">−</button>
+            <span>{{ quantity() }}</span>
+            <button type="button" (click)="increase()" aria-label="Increase quantity">+</button>
+          </div>
+          <button
+            type="button"
+            class="btn btn-primary add-button"
+            [disabled]="adding()"
+            (click)="addToCart()"
+          >
+            @if (adding()) {
+              <span class="spinner"></span>
+              Adding…
+            } @else {
+              Add to basket — {{ price() }}
+            }
+          </button>
+        </div>
+
+        @if (added()) {
+          <div class="alert alert-success">
+            Added to your basket.
+            <a routerLink="/cart" class="link">View basket</a>
+          </div>
+        }
+        @if (addError()) {
+          <div class="alert alert-danger">{{ addError() }}</div>
+        }
+
+        <div class="assurance">
+          <div><strong>M-Pesa checkout</strong><span>Pay from your phone in seconds.</span></div>
+          <div><strong>Delivery across Kenya</strong><span>Nairobi and major towns in 2–5 days.</span></div>
+          <div><strong>Genuine products</strong><span>Checked before dispatch.</span></div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

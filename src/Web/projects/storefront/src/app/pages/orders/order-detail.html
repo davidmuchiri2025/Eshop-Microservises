@@ -1,0 +1,99 @@
+<div class="page container">
+  @if (loading()) {
+    <div class="skeleton detail-skeleton"></div>
+  } @else if (error()) {
+    <div class="empty-state">
+      <h1>Order not found</h1>
+      <p>{{ error() }}</p>
+      <a routerLink="/orders" class="btn btn-primary">Back to my orders</a>
+    </div>
+  } @else if (order(); as item) {
+    <nav class="breadcrumb">
+      <a routerLink="/orders">My orders</a>
+      <span>/</span>
+      <span>{{ item.orderName }}</span>
+    </nav>
+
+    <div class="page-header">
+      <div>
+        <span class="eyebrow">Order {{ item.orderName }}</span>
+        <h1>Order details</h1>
+        <p class="lead">Placed for {{ item.shippingAddress.firstName }} {{ item.shippingAddress.lastName }}.</p>
+      </div>
+      <span [class]="badgeClass(item.status)">{{ statusLabel(item.status) }}</span>
+    </div>
+
+    <div class="detail-layout">
+      <div class="detail-main">
+        <section class="card card-pad">
+          <h2>Items</h2>
+          <div class="order-items">
+            @for (line of item.orderItems; track line.productId) {
+              <div class="order-item">
+                <div>
+                  <strong>{{ productLabel(line.productId) }}</strong>
+                  <span>{{ price(line.price) }} × {{ line.quantity }}</span>
+                </div>
+                <strong>{{ lineTotal(line.price, line.quantity) }}</strong>
+              </div>
+            }
+          </div>
+          <hr class="divider" />
+          <div class="total-row">
+            <span>Total</span>
+            <strong>{{ price(item.payment.amount) }}</strong>
+          </div>
+        </section>
+
+        <section class="card card-pad">
+          <h2>Delivery</h2>
+          <div class="address">
+            <strong>{{ item.shippingAddress.firstName }} {{ item.shippingAddress.lastName }}</strong>
+            <span>{{ item.shippingAddress.addressLine }}</span>
+            <span>{{ item.shippingAddress.city }}, {{ item.shippingAddress.county }}</span>
+            <span>{{ item.shippingAddress.country }}</span>
+            @if (item.shippingAddress.postalCode) {
+              <span>{{ item.shippingAddress.postalCode }}</span>
+            }
+            <span>{{ item.shippingAddress.phoneNumber }}</span>
+            @if (item.shippingAddress.emailAddress) {
+              <span>{{ item.shippingAddress.emailAddress }}</span>
+            }
+          </div>
+        </section>
+      </div>
+
+      <aside class="card card-pad">
+        <h2>Payment</h2>
+        <div class="payment-detail">
+          <div>
+            <span>Method</span>
+            <strong>{{ paymentMethod(item.payment.paymentMethod) }}</strong>
+          </div>
+          <div>
+            <span>Status</span>
+            <strong>{{ paymentStatus(item.payment.status) }}</strong>
+          </div>
+          <div>
+            <span>Amount</span>
+            <strong>{{ price(item.payment.amount) }} {{ item.payment.currency }}</strong>
+          </div>
+          @if (item.payment.providerReference) {
+            <div>
+              <span>Reference</span>
+              <strong class="reference">{{ item.payment.providerReference }}</strong>
+            </div>
+          }
+        </div>
+
+        @if (canPay()) {
+          <a [routerLink]="['/payment', item.id]" class="btn btn-primary btn-block">
+            Pay with M-Pesa
+          </a>
+        }
+
+        <a routerLink="/orders" class="link back-link">← All orders</a>
+      </aside>
+    </div>
+  }
+</div>

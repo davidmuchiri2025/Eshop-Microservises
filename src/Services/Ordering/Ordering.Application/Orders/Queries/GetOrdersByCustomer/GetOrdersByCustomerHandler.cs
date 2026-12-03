@@ -11,7 +11,7 @@ public class GetOrdersByCustomerHandler(IApplicationDbContext dbContext)
                         .Include(o => o.OrderItems)
                         .AsNoTracking()
                         .Where(o => o.CustomerId == CustomerId.Of(query.CustomerId))
-                        .OrderBy(o => o.OrderName.Value)
+                        .OrderBy(o => EF.Property<string>(o, "OrderName"))
                         .ToListAsync(cancellationToken);
 
         return new GetOrdersByCustomerResult(orders.ToOrderDtoList());

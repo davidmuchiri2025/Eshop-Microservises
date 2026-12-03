@@ -29,6 +29,8 @@ public static class DependencyInjection
             .AddDefaultTokenProviders();
 
         services.AddScoped<ITokenService, TokenService>();
+        services.AddScoped<IRefreshTokenService, RefreshTokenService>();
+        services.AddScoped<IAuthCookieService, AuthCookieService>();
 
         services.AddJwtAuthentication(configuration);
         services.AddEndpointsApiExplorer();

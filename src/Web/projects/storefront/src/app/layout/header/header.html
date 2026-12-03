@@ -1,0 +1,53 @@
+<header class="site-header">
+  <div class="top-strip">
+    <div class="container top-strip-inner">
+      <span>Free delivery in Nairobi on orders over KES 5,000</span>
+      <span class="top-strip-right">M-Pesa accepted · Delivery across Kenya</span>
+    </div>
+  </div>
+
+  <div class="container header-inner">
+    <a routerLink="/" class="brand" (click)="closeMenu()" aria-label="Sokoni home">
+      sokoni<span>.</span>
+    </a>
+
+    <nav class="main-nav" [class.open]="menuOpen()">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">Home</a>
+      <a routerLink="/products" routerLinkActive="active" (click)="closeMenu()">Shop</a>
+      <a routerLink="/products" [queryParams]="{ category: 'Smart Phone' }" (click)="closeMenu()">Phones</a>
+      <a routerLink="/products" [queryParams]="{ category: 'Home Kitchen' }" (click)="closeMenu()">Home</a>
+
+      @if (store.isAuthenticated()) {
+        <a routerLink="/orders" routerLinkActive="active" (click)="closeMenu()">Orders</a>
+      }
+      @if (store.isAdmin()) {
+        <a href="http://localhost:4201" class="admin-link">Admin</a>
+      }
+    </nav>
+
+    <div class="header-actions">
+      <a routerLink="/cart" class="cart-link" aria-label="Basket">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6h15l-1.5 9h-12z" />
+          <circle cx="9" cy="20" r="1.5" />
+          <circle cx="18" cy="20" r="1.5" />
+          <path d="M6 6 5 3H2" />
+        </svg>
+        <span class="cart-count">{{ cart.itemCount() }}</span>
+      </a>
+
+      @if (store.isAuthenticated()) {
+        <div class="account-menu">
+          <span class="account-name">{{ store.displayName() }}</span>
+          <button type="button" class="link-button" (click)="logout()">Sign out</button>
+        </div>
+      } @else {
+        <a routerLink="/login" class="account-link" (click)="closeMenu()">Sign in</a>
+      }
+
+      <button type="button" class="menu-toggle" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen()" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>

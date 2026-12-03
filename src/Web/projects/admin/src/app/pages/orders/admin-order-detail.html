@@ -1,0 +1,134 @@
+<div class="admin-page">
+  @if (loading()) {
+    <div class="skeleton detail-skeleton"></div>
+  } @else if (error() && !order()) {
+    <div class="empty-state">
+      <h1>Order not found</h1>
+      <p>{{ error() }}</p>
+      <a routerLink="/orders" class="btn btn-primary">Back to orders</a>
+    </div>
+  } @else if (order(); as current) {
+    <nav class="breadcrumb">
+      <a routerLink="/orders">Orders</a>
+      <span>/</span>
+      <span>{{ current.orderName }}</span>
+    </nav>
+
+    <div class="page-head">
+      <div>
+        <span class="eyebrow">Order {{ current.orderName }}</span>
+        <h1>Order details</h1>
+        <p>
+          Placed for {{ current.shippingAddress.firstName }}
+          {{ current.shippingAddress.lastName }} ·
+          {{ current.orderItems.length }} item{{ current.orderItems.length === 1 ? '' : 's' }}
+        </p>
+      </div>
+      <span [class]="badgeClass(current.status)">{{ statusLabel(current.status) }}</span>
+    </div>
+
+    @if (error()) {
+      <div class="alert alert-danger">{{ error() }}</div>
+    }
+    @if (message()) {
+      <div class="alert alert-success">{{ message() }}</div>
+    }
+
+    <div class="detail-layout">
+      <div class="detail-main">
+        <section class="card card-pad">
+          <h2>Items</h2>
+          <div class="items">
+            @for (item of current.orderItems; track item.productId) {
+              <div class="item-row">
+                <div>
+                  <strong>Product {{ item.productId.slice(0, 8).toUpperCase() }}</strong>
+                  <span>{{ price(item.price) }} × {{ item.quantity }}</span>
+                </div>
+                <strong>{{ price(item.price * item.quantity) }}</strong>
+              </div>
+            }
+          </div>
+          <hr class="divider" />
+          <div class="total-row">
+            <span>Order total</span>
+            <strong>{{ price(current.payment.amount) }}</strong>
+          </div>
+        </section>
+
+        <div class="address-grid">
+          <section class="card card-pad">
+            <h2>Delivery address</h2>
+            <address>
+              <strong>
+                {{ current.shippingAddress.firstName }}
+                {{ current.shippingAddress.lastName }}
+              </strong>
+              <span>{{ current.shippingAddress.addressLine }}</span>
+              <span>{{ current.shippingAddress.city }}, {{ current.shippingAddress.county }}</span>
+              <span>{{ current.shippingAddress.country }}</span>
+              @if (current.shippingAddress.postalCode) {
+                <span>{{ current.shippingAddress.postalCode }}</span>
+              }
+              <span>{{ current.shippingAddress.phoneNumber }}</span>
+              @if (current.shippingAddress.emailAddress) {
+                <span>{{ current.shippingAddress.emailAddress }}</span>
+              }
+            </address>
+          </section>
+
+          <section class="card card-pad">
+            <h2>Payment</h2>
+            <div class="payment-list">
+              <div><span>Method</span><strong>{{ paymentLabel(current.payment.paymentMethod) }}</strong></div>
+              <div><span>Status</span><strong>{{ paymentStatus(current.payment.status) }}</strong></div>
+              <div><span>Amount</span><strong>{{ price(current.payment.amount) }} {{ current.payment.currency }}</strong></div>
+              @if (current.payment.providerReference) {
+                <div><span>Reference</span><strong class="reference">{{ current.payment.providerReference }}</strong></div>
+              }
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <aside class="card card-pad status-panel">
+        <h2>Update status</h2>
+        <p>Move this order through fulfilment. Customers see the change in their order history.</p>
+
+        <div class="field">
+          <label for="order-status">Order status</label>
+          <select
+            id="order-status"
+            [value]="selectedStatus()"
+            (change)="onStatusChange($event)"
+          >
+            @for (status of statusOptions; track status.value) {
+              <option [value]="status.value">{{ status.label }}</option>
+            }
+          </select>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-primary btn-block"
+          [disabled]="updating() || selectedStatus() === current.status"
+          (click)="saveStatus()"
+        >
+          @if (updating()) {
+            <span class="spinner"></span>
+            Updating…
+          } @else {
+            Save status
+          }
+        </button>
+
+        <div class="current-state">
+          <span>Current status</span>
+          <span [class]="badgeClass(current.status)">{{ statusLabel(current.status) }}</span>
+        </div>
+
+        <a routerLink="/orders" class="link back-link">← Back to orders</a>
+      </aside>
+    </div>
+  }
+</div>

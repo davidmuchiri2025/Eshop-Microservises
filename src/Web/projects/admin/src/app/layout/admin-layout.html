@@ -1,0 +1,76 @@
+<div class="admin-shell">
+  <aside class="sidebar" [class.open]="menuOpen()">
+    <div class="sidebar-brand">
+      <a routerLink="/" (click)="closeMenu()">sokoni<span>.</span></a>
+      <small>admin</small>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Admin sections">
+      <span class="nav-label">Manage</span>
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeMenu()"
+      >
+        <span class="nav-icon">◫</span>
+        Overview
+      </a>
+      <a routerLink="/products" routerLinkActive="active" (click)="closeMenu()">
+        <span class="nav-icon">▤</span>
+        Products
+      </a>
+      <a routerLink="/orders" routerLinkActive="active" (click)="closeMenu()">
+        <span class="nav-icon">▦</span>
+        Orders
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <a href="http://localhost:4200" class="store-link">← Open storefront</a>
+      <span class="version">Sokoni operations · v1</span>
+    </div>
+  </aside>
+
+  @if (menuOpen()) {
+    <button
+      type="button"
+      class="sidebar-scrim"
+      aria-label="Close navigation"
+      (click)="closeMenu()"
+    ></button>
+  }
+
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <button
+        type="button"
+        class="menu-toggle"
+        (click)="menuOpen.set(!menuOpen())"
+        aria-label="Toggle navigation"
+      >
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="topbar-context">
+        <span class="status-dot"></span>
+        <span>Store online</span>
+      </div>
+
+      <div class="admin-account">
+        <div class="account-avatar">{{ initials() }}</div>
+        <div class="account-copy">
+          <strong>{{ store.displayName() || 'Administrator' }}</strong>
+          <span>Administrator</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="logout()">
+          Sign out
+        </button>
+      </div>
+    </header>
+
+    <main class="admin-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

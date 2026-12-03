@@ -8,10 +8,13 @@ public class LoginEndpoint : ICarterModule
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         app.MapPost("/auth/login", async (
+            HttpContext context,
             LoginRequest request,
             SignInManager<ApplicationUser> signInManager,
             UserManager<ApplicationUser> userManager,
-            ITokenService tokenService) =>
+            ITokenService tokenService,
+            IRefreshTokenService refreshTokenService,
+            IAuthCookieService cookies) =>
         {
             var user = await userManager.FindByEmailAsync(request.Email);
             if (user is null)
@@ -27,6 +30,12 @@ public class LoginEndpoint : ICarterModule
 
             var roles = (await userManager.GetRolesAsync(user)).ToArray();
             var token = tokenService.CreateAccessToken(user, roles);
+            var refreshToken = await refreshTokenService.IssueAsync(
+                user,
+                context.Connection.RemoteIpAddress?.ToString(),
+                context.RequestAborted);
+
+            cookies.SetRefreshToken(context, refreshToken);
 
             return Results.Ok(new LoginResponse(token, user.DisplayName, roles));
         })

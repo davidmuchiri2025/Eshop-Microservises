@@ -8,9 +8,12 @@ public class RegisterEndpoint : ICarterModule
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         app.MapPost("/auth/register", async (
+            HttpContext context,
             RegisterRequest request,
             UserManager<ApplicationUser> userManager,
-            ITokenService tokenService) =>
+            ITokenService tokenService,
+            IRefreshTokenService refreshTokenService,
+            IAuthCookieService cookies) =>
         {
             if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
                 return Results.BadRequest(new { Message = "Email and password are required." });
@@ -36,6 +39,13 @@ public class RegisterEndpoint : ICarterModule
                 return Results.BadRequest(new { Errors = roleResult.Errors.Select(error => error.Description) });
 
             var token = tokenService.CreateAccessToken(user, new[] { AuthRoles.Customer });
+            var refreshToken = await refreshTokenService.IssueAsync(
+                user,
+                context.Connection.RemoteIpAddress?.ToString(),
+                context.RequestAborted);
+
+            cookies.SetRefreshToken(context, refreshToken);
+
             return Results.Ok(new RegisterResponse(token));
         })
         .WithName("Register")

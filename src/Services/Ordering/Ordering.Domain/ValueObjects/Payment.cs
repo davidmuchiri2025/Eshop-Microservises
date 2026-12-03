@@ -1,17 +1,19 @@
+using Ordering.Domain.Enums;
+
 namespace Ordering.Domain.ValueObjects;
 
 public record Payment(
-    string? CardName,
-    string CardNumber,
-    string Expiration,
-    string? CVV,
-    int PaymentMethod)
+    int PaymentMethod,
+    decimal Amount,
+    string Currency,
+    PaymentStatus Status,
+    string? ProviderReference)
 {
     public static Payment Of(
-        string? cardName,
-        string cardNumber,
-        string expiration,
-        string? cvv,
-        int paymentMethod) =>
-        new(cardName, cardNumber, expiration, cvv, paymentMethod);
+        int paymentMethod,
+        decimal amount,
+        string currency = "KES",
+        PaymentStatus status = PaymentStatus.Pending,
+        string? providerReference = null) =>
+        new(paymentMethod, amount, string.IsNullOrWhiteSpace(currency) ? "KES" : currency, status, providerReference);
 }

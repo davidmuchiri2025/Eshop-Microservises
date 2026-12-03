@@ -1,3 +1,10 @@
-﻿namespace Ordering.Application.Dtos;
+﻿using Ordering.Domain.Enums;
 
-public record PaymentDto(string CardName, string CardNumber, string Expiration, string Cvv, int PaymentMethod);
+namespace Ordering.Application.Dtos;
+
+public record PaymentDto(
+    int PaymentMethod,
+    decimal Amount,
+    string Currency,
+    PaymentStatus Status,
+    string? ProviderReference);

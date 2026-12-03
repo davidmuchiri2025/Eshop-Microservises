@@ -1,0 +1,71 @@
+<div class="auth-page">
+  <div class="container auth-layout">
+    <section class="auth-aside">
+      <a routerLink="/" class="auth-brand">sokoni<span>.</span></a>
+      <span class="eyebrow">Welcome back</span>
+      <h1>Sign in to keep shopping.</h1>
+      <p class="lead">
+        Your basket, orders and M-Pesa payment status are waiting in your account.
+      </p>
+      <ul class="perk-list">
+        <li><span>✓</span> Re-priced baskets, no surprise totals</li>
+        <li><span>✓</span> M-Pesa checkout from your phone</li>
+        <li><span>✓</span> Delivery updates across Kenya</li>
+      </ul>
+    </section>
+
+    <section class="auth-card card card-pad">
+      <div class="auth-card-head">
+        <h2>Sign in</h2>
+        <p>Use the email address you registered with.</p>
+      </div>
+
+      @if (error()) {
+        <div class="alert alert-danger" role="alert">{{ error() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="field">
+          <label for="login-email">Email address</label>
+          <input
+            id="login-email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+          />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <span class="field-error">Enter a valid email address.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input
+            id="login-password"
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+            placeholder="Your password"
+          />
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <span class="field-error">Enter your password.</span>
+          }
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" [disabled]="submitting()">
+          @if (submitting()) {
+            <span class="spinner"></span>
+            Signing in…
+          } @else {
+            Sign in
+          }
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        New here? <a routerLink="/register" class="link">Create an account</a>
+      </p>
+    </section>
+  </div>
+</div>

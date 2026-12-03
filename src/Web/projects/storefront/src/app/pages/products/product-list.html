@@ -1,0 +1,75 @@
+<div class="page container">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">The catalogue</span>
+      <h1>Shop everything</h1>
+      <p class="lead">
+        A small, considered range of products we would happily use ourselves.
+      </p>
+    </div>
+    <span class="result-count">
+      {{ loading() ? 'Loading…' : filtered().length + ' products' }}
+    </span>
+  </div>
+
+  <div class="shop-toolbar">
+    <div class="search-field">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.5-3.5"></path>
+      </svg>
+      <input
+        type="search"
+        placeholder="Search products, categories…"
+        [value]="search()"
+        (input)="onSearch($event)"
+        aria-label="Search products"
+      />
+    </div>
+
+    <div class="category-chips">
+      <button
+        type="button"
+        class="chip"
+        [class.active]="!selectedCategory()"
+        (click)="selectCategory('')"
+      >
+        All
+      </button>
+      @for (category of categories(); track category) {
+        <button
+          type="button"
+          class="chip"
+          [class.active]="selectedCategory().toLowerCase() === category.toLowerCase()"
+          (click)="selectCategory(category)"
+        >
+          {{ category }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  } @else if (loading()) {
+    <div class="loading-grid">
+      @for (item of [1, 2, 3, 4, 5, 6, 7, 8]; track item) {
+        <div class="skeleton"></div>
+      }
+    </div>
+  } @else if (filtered().length === 0) {
+    <div class="empty-state">
+      <h2>No matches found</h2>
+      <p>Try a different search term or clear the category filter.</p>
+      <button type="button" class="btn btn-primary" (click)="clearFilters()">
+        Clear filters
+      </button>
+    </div>
+  } @else {
+    <div class="product-grid">
+      @for (product of filtered(); track product.id) {
+        <app-product-card [product]="product" />
+      }
+    </div>
+  }
+</div>

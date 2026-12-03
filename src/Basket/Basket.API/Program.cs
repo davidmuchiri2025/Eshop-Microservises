@@ -1,4 +1,5 @@
 using BuildingBlocks.Authentication;
+using Basket.API.Services;
 using Discount.Grpc;
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -30,6 +31,15 @@ builder.Services.AddMarten(opts =>
 
 builder.Services.AddScoped<IBasketRepository, BasketRepository>();
 builder.Services.Decorate<IBasketRepository, CachedBasketRepository>();
+builder.Services.AddScoped<IBasketPricingService, BasketPricingService>();
+
+builder.Services.AddHttpClient<ICatalogClient, CatalogClient>(client =>
+{
+    var catalogUrl = builder.Configuration["Catalog:BaseUrl"]
+        ?? throw new InvalidOperationException("Catalog:BaseUrl is not configured.");
+
+    client.BaseAddress = new Uri(catalogUrl.TrimEnd('/') + "/");
+});
 
 builder.Services.AddStackExchangeRedisCache(options =>
 {

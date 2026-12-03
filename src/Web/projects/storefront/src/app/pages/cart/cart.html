@@ -1,0 +1,110 @@
+<div class="page container">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Your basket</span>
+      <h1>Ready when you are</h1>
+      <p class="lead">
+        Prices and stock are checked again when you check out.
+      </p>
+    </div>
+    @if (cart.cart()?.items?.length) {
+      <button type="button" class="btn btn-ghost btn-sm" (click)="clear()">
+        Clear basket
+      </button>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (cart.loading()) {
+    <div class="cart-layout">
+      <div class="skeleton cart-skeleton"></div>
+      <div class="skeleton cart-skeleton-summary"></div>
+    </div>
+  } @else if (!cart.cart()?.items?.length) {
+    <div class="empty-state">
+      <h2>Your basket is empty</h2>
+      <p>Browse the catalogue and add something you like.</p>
+      <a routerLink="/products" class="btn btn-primary">Start shopping</a>
+    </div>
+  } @else {
+    <div class="cart-layout">
+      <div class="cart-items">
+        @for (item of cart.cart()!.items; track item.productId) {
+          <article class="cart-item" [class.busy]="busyItem() === item.productId">
+            <a class="cart-item-image" [routerLink]="['/products', item.productId]">
+              <img
+                [src]="'/images/product-' + (($index % 7) + 1) + '.png'"
+                [alt]="item.productName"
+              />
+            </a>
+
+            <div class="cart-item-body">
+              <a [routerLink]="['/products', item.productId]" class="item-name">
+                {{ item.productName }}
+              </a>
+              <span class="item-meta">Colour: {{ item.color }}</span>
+              <span class="item-price">{{ price(item.price) }} each</span>
+
+              <div class="item-actions">
+                <div class="quantity" aria-label="Quantity">
+                  <button
+                    type="button"
+                    (click)="changeQuantity(item.productId, item.quantity - 1)"
+                    [disabled]="busyItem() === item.productId"
+                    aria-label="Decrease quantity"
+                  >−</button>
+                  <span>{{ item.quantity }}</span>
+                  <button
+                    type="button"
+                    (click)="changeQuantity(item.productId, item.quantity + 1)"
+                    [disabled]="busyItem() === item.productId"
+                    aria-label="Increase quantity"
+                  >+</button>
+                </div>
+                <button
+                  type="button"
+                  class="remove-button"
+                  (click)="remove(item.productId)"
+                  [disabled]="busyItem() === item.productId"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+
+            <strong class="item-total">{{ price(item.price * item.quantity) }}</strong>
+          </article>
+        }
+      </div>
+
+      <aside class="summary card card-pad">
+        <h2>Order summary</h2>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <strong>{{ price(cart.totalPrice()) }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Delivery</span>
+          <span>Confirmed at checkout</span>
+        </div>
+        <div class="summary-row summary-note">
+          <span>VAT</span>
+          <span>Included in prices</span>
+        </div>
+        <hr class="divider" />
+        <div class="summary-row summary-total">
+          <span>Total</span>
+          <strong>{{ price(cart.totalPrice()) }}</strong>
+        </div>
+        <a routerLink="/checkout" class="btn btn-primary btn-block">
+          Continue to checkout
+        </a>
+        <a routerLink="/products" class="continue-link">← Continue shopping</a>
+        <p class="payment-note">Pay securely with M-Pesa. Card checkout is coming soon.</p>
+      </aside>
+    </div>
+  }
+</div>

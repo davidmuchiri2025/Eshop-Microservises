@@ -16,7 +16,7 @@ public class GetOrdersHandler(IApplicationDbContext dbContext)
 
         var orders = await dbContext.Orders
                        .Include(o => o.OrderItems)
-                       .OrderBy(o => o.OrderName.Value)
+                       .OrderBy(o => EF.Property<string>(o, "OrderName"))
                        .Skip(pageSize * pageIndex)
                        .Take(pageSize)
                        .ToListAsync(cancellationToken);

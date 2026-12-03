@@ -25,15 +25,30 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         {
             address.WithOwner();
             address.Property(x => x.EmailAddress).HasMaxLength(256);
+            address.Property(x => x.PhoneNumber).HasMaxLength(20);
+            address.Property(x => x.Country).HasMaxLength(100);
+            address.Property(x => x.County).HasMaxLength(100);
+            address.Property(x => x.City).HasMaxLength(100);
+            address.Property(x => x.PostalCode).HasMaxLength(20);
         });
 
         builder.OwnsOne(order => order.BillingAddress, address =>
         {
             address.WithOwner();
             address.Property(x => x.EmailAddress).HasMaxLength(256);
+            address.Property(x => x.PhoneNumber).HasMaxLength(20);
+            address.Property(x => x.Country).HasMaxLength(100);
+            address.Property(x => x.County).HasMaxLength(100);
+            address.Property(x => x.City).HasMaxLength(100);
+            address.Property(x => x.PostalCode).HasMaxLength(20);
         });
 
-        builder.OwnsOne(order => order.Payment);
+        builder.OwnsOne(order => order.Payment, payment =>
+        {
+            payment.Property(x => x.Currency).HasMaxLength(3);
+            payment.Property(x => x.Amount).HasPrecision(18, 2);
+            payment.Property(x => x.ProviderReference).HasMaxLength(200);
+        });
 
         builder.Ignore(order => order.DomainEvents);
 

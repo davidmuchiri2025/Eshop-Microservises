@@ -1,0 +1,56 @@
+<div class="page container">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Your account</span>
+      <h1>My orders</h1>
+      <p class="lead">Track deliveries, check payment status or retry an M-Pesa payment.</p>
+    </div>
+    <a routerLink="/products" class="btn btn-ghost btn-sm">Shop again</a>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  } @else if (loading()) {
+    <div class="orders-list">
+      @for (item of [1, 2, 3]; track item) {
+        <div class="skeleton order-skeleton"></div>
+      }
+    </div>
+  } @else if (orders().length === 0) {
+    <div class="empty-state">
+      <h2>No orders yet</h2>
+      <p>When you place an order it will show up here with its delivery and payment status.</p>
+      <a routerLink="/products" class="btn btn-primary">Browse the shop</a>
+    </div>
+  } @else {
+    <div class="orders-list">
+      @for (order of orders(); track order.id) {
+        <article class="order-card card">
+          <div class="order-card-head">
+            <div>
+              <span class="order-label">Order</span>
+              <h2>{{ order.orderName }}</h2>
+            </div>
+            <span [class]="badgeClass(order.status)">{{ statusLabel(order.status) }}</span>
+          </div>
+
+          <div class="order-card-body">
+            <div class="order-meta">
+              <span>{{ order.orderItems.length }} item{{ order.orderItems.length === 1 ? '' : 's' }}</span>
+              <span>{{ order.shippingAddress.city }}, {{ order.shippingAddress.county }}</span>
+              <span>Payment: {{ paymentLabel(order.payment.status) }}</span>
+            </div>
+            <strong class="order-total">{{ price(order.payment.amount) }}</strong>
+          </div>
+
+          <div class="order-card-foot">
+            <a [routerLink]="['/orders', order.id]" class="btn btn-ghost btn-sm">View details</a>
+            @if (canPay(order)) {
+              <a [routerLink]="['/payment', order.id]" class="btn btn-primary btn-sm">Pay with M-Pesa</a>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</div>

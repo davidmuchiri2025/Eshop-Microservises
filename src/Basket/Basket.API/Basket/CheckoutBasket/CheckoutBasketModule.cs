@@ -4,7 +4,7 @@ using BuildingBlocks.Authentication;
 namespace Basket.API.Basket.CheckoutBasket;
 
 public record CheckoutBasketRequest(BasketCheckoutDto BasketCheckoutDto);
-public record CheckoutBasketResponse(bool IsSuccess);
+public record CheckoutBasketResponse(bool IsSuccess, Guid? OrderId);
 
 public class CheckoutBasketEndpoints : ICarterModule
 {

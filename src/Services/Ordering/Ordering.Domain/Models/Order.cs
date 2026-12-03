@@ -1,5 +1,6 @@
 using MediatR;
 using Ordering.Domain.Enums;
+
 using Ordering.Domain.Events;
 using Ordering.Domain.ValueObjects;
 
@@ -13,7 +14,7 @@ public class Order
     public Address ShippingAddress { get; private set; } = default!;
     public Address BillingAddress { get; private set; } = default!;
     public Payment Payment { get; private set; } = default!;
-    public OrderStatus Status { get; private set; } = OrderStatus.Pending;
+    public OrderStatus Status { get; private set; } = OrderStatus.AwaitingPayment;
     public List<OrderItem> OrderItems { get; private set; } = [];
 
     public List<INotification> DomainEvents { get; } = [];
@@ -36,7 +37,7 @@ public class Order
         ShippingAddress = shippingAddress;
         BillingAddress = billingAddress;
         Payment = payment;
-        Status = OrderStatus.Pending;
+        Status = OrderStatus.AwaitingPayment;
 
         AddDomainEvent(new OrderCreatedEvent(this));
     }
@@ -62,6 +63,26 @@ public class Order
         BillingAddress = billingAddress;
         Payment = payment;
         Status = status;
+
+        AddDomainEvent(new OrderUpdatedEvent(this));
+    }
+
+    public void MarkPaid(string providerReference)
+    {
+        Payment = Payment with
+        {
+            Status = PaymentStatus.Paid,
+            ProviderReference = providerReference
+        };
+        Status = OrderStatus.Paid;
+
+        AddDomainEvent(new OrderUpdatedEvent(this));
+    }
+
+    public void MarkPaymentFailed(string? reason)
+    {
+        Payment = Payment with { Status = PaymentStatus.Failed };
+        Status = OrderStatus.PaymentFailed;
 
         AddDomainEvent(new OrderUpdatedEvent(this));
     }

@@ -1,0 +1,141 @@
+<div class="admin-page">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Overview</span>
+      <h1>Store dashboard</h1>
+      <p>Catalog health, order flow and payment status at a glance.</p>
+    </div>
+    <div class="head-actions">
+      <a routerLink="/products" class="btn btn-primary">Manage products</a>
+      <a routerLink="/orders" class="btn btn-ghost">View orders</a>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="stat-grid">
+      @for (item of [1, 2, 3, 4]; track item) {
+        <div class="skeleton stat-skeleton"></div>
+      }
+    </div>
+    <div class="skeleton panel-skeleton"></div>
+  } @else {
+    <div class="stat-grid">
+      <article class="stat-card">
+        <span class="stat-label">Products</span>
+        <strong class="stat-value">{{ products().length }}</strong>
+        <span class="stat-meta">{{ categories() }} categories</span>
+        <span class="stat-icon">▤</span>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-label">Orders</span>
+        <strong class="stat-value">{{ orders().length }}</strong>
+        <span class="stat-meta">{{ awaitingPayment() }} awaiting payment</span>
+        <span class="stat-icon">▦</span>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-label">In progress</span>
+        <strong class="stat-value">{{ inProgress() }}</strong>
+        <span class="stat-meta">Paid, packing or shipping</span>
+        <span class="stat-icon">◷</span>
+      </article>
+
+      <article class="stat-card stat-card-accent">
+        <span class="stat-label">Paid revenue</span>
+        <strong class="stat-value">{{ price(revenue()) }}</strong>
+        <span class="stat-meta">VAT inclusive</span>
+        <span class="stat-icon">Ksh</span>
+      </article>
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Recent orders</h2>
+            <p>Latest checkout activity</p>
+          </div>
+          <a routerLink="/orders" class="link">All orders</a>
+        </div>
+
+        @if (recentOrders().length === 0) {
+          <div class="panel-empty">
+            <strong>No orders yet</strong>
+            <span>Orders appear here after a customer checks out.</span>
+          </div>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Delivery</th>
+                  <th>Status</th>
+                  <th class="align-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (order of recentOrders(); track order.id) {
+                  <tr>
+                    <td>
+                      <a [routerLink]="['/orders', order.id]" class="order-link">
+                        {{ order.orderName }}
+                      </a>
+                    </td>
+                    <td>
+                      <span class="cell-main">{{ order.shippingAddress.city }}</span>
+                      <span class="cell-sub">{{ order.shippingAddress.county }}</span>
+                    </td>
+                    <td>
+                      <span [class]="badgeClass(order.status)">
+                        {{ statusLabel(order.status) }}
+                      </span>
+                    </td>
+                    <td class="align-right">{{ price(order.payment.amount) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Catalog snapshot</h2>
+            <p>Recently seeded products</p>
+          </div>
+          <a routerLink="/products" class="link">Manage</a>
+        </div>
+
+        @if (lowStock().length === 0) {
+          <div class="panel-empty">
+            <strong>No products yet</strong>
+            <span>Add your first product to open the shop.</span>
+          </div>
+        } @else {
+          <div class="catalog-list">
+            @for (product of lowStock(); track product.id) {
+              <div class="catalog-item">
+                <div class="catalog-art">
+                  <img [src]="'/images/' + product.imageFile" [alt]="product.name" />
+                </div>
+                <div class="catalog-copy">
+                  <strong>{{ product.name }}</strong>
+                  <span>{{ product.category.join(' · ') }}</span>
+                </div>
+                <span class="catalog-price">{{ price(product.price) }}</span>
+              </div>
+            }
+          </div>
+        }
+      </section>
+    </div>
+  }
+</div>

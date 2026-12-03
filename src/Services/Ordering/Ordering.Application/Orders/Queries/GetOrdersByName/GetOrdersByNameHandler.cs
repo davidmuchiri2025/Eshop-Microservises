@@ -10,8 +10,8 @@ public class GetOrdersByNameHandler(IApplicationDbContext dbContext)
         var orders = await dbContext.Orders
                 .Include(o => o.OrderItems)
                 .AsNoTracking()
-                .Where(o => o.OrderName.Value.Contains(query.Name))
-                .OrderBy(o => o.OrderName.Value)
+                .Where(o => EF.Property<string>(o, "OrderName").Contains(query.Name))
+                .OrderBy(o => EF.Property<string>(o, "OrderName"))
                 .ToListAsync(cancellationToken);
 
         return new GetOrdersByNameResult(orders.ToOrderDtoList());

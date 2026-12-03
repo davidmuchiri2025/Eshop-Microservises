@@ -1,0 +1,223 @@
+<div class="admin-page">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Catalogue</span>
+      <h1>Products</h1>
+      <p>{{ products().length }} products · prices in KES, VAT inclusive.</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="startCreate()">
+      + Add product
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+  @if (message()) {
+    <div class="alert alert-success">{{ message() }}</div>
+  }
+
+  @if (formOpen()) {
+    <section class="editor card">
+      <div class="editor-head">
+        <div>
+          <h2>{{ editing() ? 'Edit product' : 'New product' }}</h2>
+          <p>
+            {{
+              editing()
+                ? 'Changes go live in the storefront immediately.'
+                : 'Add a product to the curated Sokoni catalogue.'
+            }}
+          </p>
+        </div>
+        <button type="button" class="close-button" (click)="cancelEdit()" aria-label="Close editor">
+          ×
+        </button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="editor-grid">
+          <div class="editor-fields">
+            <div class="field">
+              <label for="product-name">Product name</label>
+              <input id="product-name" type="text" formControlName="name" />
+              @if (form.controls.name.touched && form.controls.name.invalid) {
+                <span class="field-error">Enter a product name.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="product-category">Categories</label>
+              <input
+                id="product-category"
+                type="text"
+                formControlName="category"
+                list="category-options"
+                placeholder="Smart Phone, Home Kitchen"
+              />
+              <datalist id="category-options">
+                @for (category of categorySuggestions; track category) {
+                  <option [value]="category"></option>
+                }
+              </datalist>
+              <span class="field-hint">Separate multiple categories with commas.</span>
+              @if (form.controls.category.touched && form.controls.category.invalid) {
+                <span class="field-error">Add at least one category.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="product-description">Description</label>
+              <textarea id="product-description" formControlName="description"></textarea>
+              @if (
+                form.controls.description.touched &&
+                form.controls.description.invalid
+              ) {
+                <span class="field-error">Add a short description.</span>
+              }
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="product-price">Price (KES)</label>
+                <input
+                  id="product-price"
+                  type="number"
+                  min="1"
+                  step="1"
+                  formControlName="price"
+                />
+                @if (form.controls.price.touched && form.controls.price.invalid) {
+                  <span class="field-error">Enter a price greater than zero.</span>
+                }
+              </div>
+
+              <div class="field">
+                <label for="product-image">Image</label>
+                <select id="product-image" formControlName="imageFile">
+                  @for (image of imageOptions; track image) {
+                    <option [value]="image">{{ image }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <aside class="preview">
+            <span class="preview-label">Storefront preview</span>
+            <div class="preview-card">
+              <div class="preview-art">
+                <img
+                  [src]="'/images/' + form.controls.imageFile.value"
+                  [alt]="form.controls.name.value || 'Product preview'"
+                />
+              </div>
+              <div class="preview-body">
+                <strong>{{ form.controls.name.value || 'Product name' }}</strong>
+                <span>{{ form.controls.category.value || 'Category' }}</span>
+                <b>{{ price(form.controls.price.value || 0) }}</b>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="editor-actions">
+          <button type="button" class="btn btn-ghost" (click)="cancelEdit()">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            @if (saving()) {
+              <span class="spinner"></span>
+              Saving…
+            } @else {
+              {{ editing() ? 'Save changes' : 'Create product' }}
+            }
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="list-card card">
+    <div class="list-toolbar">
+      <div class="search-field">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <input
+          type="search"
+          placeholder="Search products or categories…"
+          [value]="search()"
+          (input)="onSearch($event)"
+          aria-label="Search products"
+        />
+      </div>
+      <span class="result-count">{{ filtered().length }} shown</span>
+    </div>
+
+    @if (loading()) {
+      <div class="skeleton list-skeleton"></div>
+    } @else if (filtered().length === 0) {
+      <div class="list-empty">
+        <strong>No products found</strong>
+        <span>
+          {{ search() ? 'Try a different search term.' : 'Add your first product to get started.' }}
+        </span>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Categories</th>
+              <th class="align-right">Price</th>
+              <th class="align-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of filtered(); track product.id) {
+              <tr>
+                <td>
+                  <div class="product-cell">
+                    <div class="product-thumb">
+                      <img [src]="'/images/' + product.imageFile" [alt]="product.name" />
+                    </div>
+                    <div class="product-copy">
+                      <strong>{{ product.name }}</strong>
+                      <span>{{ product.description }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="category-list">
+                    @for (category of product.category; track category) {
+                      <span class="badge badge-neutral">{{ category }}</span>
+                    }
+                  </div>
+                </td>
+                <td class="align-right price-cell">{{ price(product.price) }}</td>
+                <td class="align-right">
+                  <div class="row-actions">
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="startEdit(product)">
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-danger btn-sm"
+                      [disabled]="deletingId() === product.id"
+                      (click)="remove(product)"
+                    >
+                      {{ deletingId() === product.id ? 'Deleting…' : 'Delete' }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

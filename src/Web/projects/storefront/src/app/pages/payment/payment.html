@@ -1,0 +1,147 @@
+<div class="page container">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Payment</span>
+      <h1>Complete your order</h1>
+    </div>
+    <a routerLink="/orders" class="link">View my orders</a>
+  </div>
+
+  @if (loading()) {
+    <div class="payment-layout">
+      <div class="skeleton payment-skeleton"></div>
+      <div class="skeleton payment-skeleton"></div>
+    </div>
+  } @else if (orderPending()) {
+    <div class="empty-state">
+      <span class="spinner spinner-dark"></span>
+      <h2>Preparing your order…</h2>
+      <p>We are creating the order in the background. This usually takes a second.</p>
+      <button type="button" class="btn btn-ghost" (click)="retryLoad()">Check again</button>
+    </div>
+  } @else if (error() && !order()) {
+    <div class="empty-state">
+      <h2>We could not load this order</h2>
+      <p>{{ error() }}</p>
+      <a routerLink="/orders" class="btn btn-primary">Go to my orders</a>
+    </div>
+  } @else if (order(); as currentOrder) {
+    <div class="payment-layout">
+      <section class="card card-pad payment-panel">
+        @if (success()) {
+          <div class="success-mark">✓</div>
+          <h2>Payment received</h2>
+          <p class="muted">{{ message() || 'Your order is confirmed and being prepared.' }}</p>
+
+          @if (latestPayment()?.receiptNumber; as receipt) {
+            <div class="receipt">
+              <span>M-Pesa receipt</span>
+              <strong>{{ receipt }}</strong>
+            </div>
+          }
+
+          <div class="success-actions">
+            <a [routerLink]="['/orders', currentOrder.id]" class="btn btn-primary">View order</a>
+            <a routerLink="/products" class="btn btn-ghost">Keep shopping</a>
+          </div>
+        } @else if (!isMpesaOrder()) {
+          <h2>Payment method unavailable</h2>
+          <p class="muted">
+            This order was created for
+            {{ currentOrder.payment.paymentMethod === 2 ? 'card' : 'PayPal' }} payment,
+            which is not live yet. Please place a new order with M-Pesa.
+          </p>
+          <a routerLink="/products" class="btn btn-primary">Return to shop</a>
+        } @else {
+          <span class="mpesa-pill">M-PESA</span>
+          <h2>Pay with M-Pesa</h2>
+          <p class="muted">
+            Enter the Safaricom number that should receive the payment prompt.
+            The amount is {{ price(currentOrder.payment.amount) }}.
+          </p>
+
+          @if (error()) {
+            <div class="alert alert-danger">{{ error() }}</div>
+          }
+          @if (message()) {
+            <div class="alert alert-warning">{{ message() }}</div>
+          }
+
+          <label class="field">
+            <span>M-Pesa phone number</span>
+            <input
+              type="tel"
+              placeholder="0712 345 678"
+              [value]="phone()"
+              (input)="onPhoneInput($event)"
+              autocomplete="tel"
+            />
+          </label>
+
+          <button
+            type="button"
+            class="btn btn-primary btn-block"
+            [disabled]="initiating() || !canPay()"
+            (click)="pay()"
+          >
+            @if (initiating()) {
+              <span class="spinner"></span>
+              Waiting for M-Pesa…
+            } @else {
+              Send M-Pesa prompt
+            }
+          </button>
+
+          <p class="how-it-works">
+            You will receive an STK prompt on your phone. Enter your M-Pesa PIN to
+            authorise the payment. Do not close this page until it completes.
+          </p>
+
+          @if (latestPayment(); as payment) {
+            <div class="payment-attempt">
+              <span>Latest attempt</span>
+              <span class="badge" [class.badge-success]="payment.status === 'Succeeded'" [class.badge-danger]="payment.status === 'Failed'" [class.badge-warning]="payment.status === 'Processing' || payment.status === 'Pending'" [class.badge-neutral]="payment.status === 'Cancelled'">
+                {{ payment.status }}
+              </span>
+              @if (payment.failureReason) {
+                <small>{{ payment.failureReason }}</small>
+              }
+            </div>
+          }
+        }
+      </section>
+
+      <aside class="card card-pad order-panel">
+        <span class="eyebrow">Order summary</span>
+        <h2>#{{ currentOrder.orderName }}</h2>
+
+        <div class="order-items">
+          @for (item of currentOrder.orderItems; track item.productId) {
+            <div class="order-item">
+              <span>{{ item.quantity }}×</span>
+              <span>Product {{ item.productId.slice(0, 8) }}</span>
+              <strong>{{ price(item.price * item.quantity) }}</strong>
+            </div>
+          }
+        </div>
+
+        <hr class="divider" />
+
+        <div class="order-row">
+          <span>Delivery to</span>
+          <strong>{{ currentOrder.shippingAddress.city }}, {{ currentOrder.shippingAddress.county }}</strong>
+        </div>
+        <div class="order-row">
+          <span>Payment</span>
+          <span>M-Pesa</span>
+        </div>
+        <div class="order-row order-total">
+          <span>Total</span>
+          <strong>{{ price(currentOrder.payment.amount) }}</strong>
+        </div>
+
+        <a [routerLink]="['/orders', currentOrder.id]" class="link order-link">Order details →</a>
+      </aside>
+    </div>
+  }
+</div>

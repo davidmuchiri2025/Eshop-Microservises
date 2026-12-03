@@ -4,18 +4,22 @@ public record Address(
     string FirstName,
     string LastName,
     string? EmailAddress,
+    string PhoneNumber,
     string AddressLine,
+    string City,
+    string County,
     string Country,
-    string State,
-    string ZipCode)
+    string? PostalCode)
 {
     public static Address Of(
         string firstName,
         string lastName,
         string? emailAddress,
+        string phoneNumber,
         string addressLine,
+        string city,
+        string county,
         string country,
-        string state,
-        string zipCode) =>
-        new(firstName, lastName, emailAddress, addressLine, country, state, zipCode);
+        string? postalCode) =>
+        new(firstName, lastName, emailAddress, phoneNumber, addressLine, city, county, country, postalCode);
 }

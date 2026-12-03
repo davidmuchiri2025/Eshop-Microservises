@@ -1,0 +1,193 @@
+<div class="page container">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Checkout</span>
+      <h1>Delivery and payment</h1>
+      <p class="lead">We deliver across Kenya. Your M-Pesa prompt arrives after you place the order.</p>
+    </div>
+    <a routerLink="/cart" class="link">← Back to basket</a>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (!cart.cart()?.items?.length) {
+    <div class="empty-state">
+      <h2>Nothing to check out</h2>
+      <p>Add a product to your basket first.</p>
+      <a routerLink="/products" class="btn btn-primary">Browse products</a>
+    </div>
+  } @else {
+    <form class="checkout-layout" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="checkout-main">
+        <section class="card card-pad">
+          <div class="step-head">
+            <span class="step-number">1</span>
+            <div>
+              <h2>Delivery details</h2>
+              <p>Where should we send your order?</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="firstName">First name</label>
+              <input id="firstName" type="text" formControlName="firstName" autocomplete="given-name" />
+              @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
+                <span class="field-error">Enter your first name.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="lastName">Last name</label>
+              <input id="lastName" type="text" formControlName="lastName" autocomplete="family-name" />
+              @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
+                <span class="field-error">Enter your last name.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="email">Email address</label>
+              <input id="email" type="email" formControlName="emailAddress" autocomplete="email" />
+              @if (form.controls.emailAddress.touched && form.controls.emailAddress.invalid) {
+                <span class="field-error">Enter a valid email address.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="phone">M-Pesa phone number</label>
+              <input id="phone" type="tel" formControlName="phoneNumber" placeholder="0712 345 678" autocomplete="tel" />
+              @if (form.controls.phoneNumber.touched && form.controls.phoneNumber.invalid) {
+                <span class="field-error">Enter a Kenyan number such as 0712 345 678.</span>
+              }
+            </div>
+
+            <div class="field span-2">
+              <label for="address">Street address / building</label>
+              <input id="address" type="text" formControlName="addressLine" placeholder="Apartment, house number, street" autocomplete="street-address" />
+              @if (form.controls.addressLine.touched && form.controls.addressLine.invalid) {
+                <span class="field-error">Enter your delivery address.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="city">Town / city</label>
+              <input id="city" type="text" formControlName="city" autocomplete="address-level2" />
+              @if (form.controls.city.touched && form.controls.city.invalid) {
+                <span class="field-error">Enter your town or city.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="county">County</label>
+              <select id="county" formControlName="county">
+                @for (county of counties; track county) {
+                  <option [value]="county">{{ county }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="postal">Postal code <span class="muted">(optional)</span></label>
+              <input id="postal" type="text" formControlName="postalCode" autocomplete="postal-code" />
+            </div>
+
+            <div class="field">
+              <label>Country</label>
+              <input type="text" value="Kenya" disabled />
+            </div>
+          </div>
+        </section>
+
+        <section class="card card-pad">
+          <div class="step-head">
+            <span class="step-number">2</span>
+            <div>
+              <h2>Payment method</h2>
+              <p>Choose how you want to pay.</p>
+            </div>
+          </div>
+
+          <div class="payment-options">
+            <label class="payment-option" [class.selected]="form.controls.paymentMethod.value === paymentMethod.Mpesa">
+              <input type="radio" [value]="paymentMethod.Mpesa" formControlName="paymentMethod" />
+              <span class="payment-logo mpesa">M-PESA</span>
+              <span class="payment-copy">
+                <strong>M-Pesa</strong>
+                <small>We will send an STK prompt to your phone.</small>
+              </span>
+              <span class="badge badge-success">Recommended</span>
+            </label>
+
+            <label class="payment-option disabled">
+              <input type="radio" name="disabled-card" disabled />
+              <span class="payment-logo">CARD</span>
+              <span class="payment-copy">
+                <strong>Card</strong>
+                <small>Visa and Mastercard via a hosted provider.</small>
+              </span>
+              <span class="badge badge-neutral">Coming soon</span>
+            </label>
+
+            <label class="payment-option disabled">
+              <input type="radio" name="disabled-paypal" disabled />
+              <span class="payment-logo">PP</span>
+              <span class="payment-copy">
+                <strong>PayPal</strong>
+                <small>Available once Kenyan merchant withdrawals are supported.</small>
+              </span>
+              <span class="badge badge-neutral">Later</span>
+            </label>
+          </div>
+
+          <p class="security-note">
+            Sokoni never sees or stores your card details. M-Pesa payments are processed by Safaricom Daraja.
+          </p>
+        </section>
+      </div>
+
+      <aside class="summary card card-pad">
+        <h2>Your order</h2>
+
+        <div class="summary-items">
+          @for (item of cart.cart()!.items; track item.productId) {
+            <div class="summary-item">
+              <span class="summary-qty">{{ item.quantity }}×</span>
+              <span class="summary-name">{{ item.productName }}</span>
+              <strong>{{ price(item.price * item.quantity) }}</strong>
+            </div>
+          }
+        </div>
+
+        <hr class="divider" />
+
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <strong>{{ price(cart.totalPrice()) }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>VAT</span>
+          <span>Included</span>
+        </div>
+        <div class="summary-row summary-total">
+          <span>Total due</span>
+          <strong>{{ price(cart.totalPrice()) }}</strong>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" [disabled]="submitting()">
+          @if (submitting()) {
+            <span class="spinner"></span>
+            Placing order…
+          } @else {
+            Place order & pay
+          }
+        </button>
+
+        <p class="summary-note">
+          By placing the order you agree to be contacted about delivery.
+        </p>
+      </aside>
+    </form>
+  }
+</div>

@@ -1,0 +1,134 @@
+<div class="admin-page">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Fulfilment</span>
+      <h1>Orders</h1>
+      <p>{{ orders().length }} orders · update status as parcels move.</p>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+  @if (message()) {
+    <div class="alert alert-success">{{ message() }}</div>
+  }
+
+  <section class="orders-card card">
+    <div class="orders-toolbar">
+      <div class="search-field">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <input
+          type="search"
+          placeholder="Search order, customer, phone or town…"
+          [value]="query()"
+          (input)="onSearch($event)"
+          aria-label="Search orders"
+        />
+      </div>
+
+      <div class="status-chips">
+        <button
+          type="button"
+          class="chip"
+          [class.active]="statusFilter() === null"
+          (click)="filterStatus(null)"
+        >
+          All <span>{{ orders().length }}</span>
+        </button>
+        @for (status of statusOptions; track status.value) {
+          @if ((counts().get(status.value) ?? 0) > 0) {
+            <button
+              type="button"
+              class="chip"
+              [class.active]="statusFilter() === status.value"
+              (click)="filterStatus(status.value)"
+            >
+              {{ status.label }} <span>{{ counts().get(status.value) }}</span>
+            </button>
+          }
+        }
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="skeleton orders-skeleton"></div>
+    } @else if (filtered().length === 0) {
+      <div class="orders-empty">
+        <strong>No orders matched</strong>
+        <span>Try clearing the status filter or search term.</span>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Customer</th>
+              <th>Delivery</th>
+              <th>Payment</th>
+              <th>Status</th>
+              <th class="align-right">Amount</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of filtered(); track order.id) {
+              <tr [class.updating]="updatingId() === order.id">
+                <td>
+                  <a [routerLink]="['/orders', order.id]" class="order-link">
+                    {{ order.orderName }}
+                  </a>
+                  <span class="cell-sub">
+                    {{ order.orderItems.length }} item{{ order.orderItems.length === 1 ? '' : 's' }}
+                  </span>
+                </td>
+                <td>
+                  <span class="cell-main">
+                    {{ order.shippingAddress.firstName }}
+                    {{ order.shippingAddress.lastName }}
+                  </span>
+                  <span class="cell-sub">{{ order.shippingAddress.phoneNumber }}</span>
+                </td>
+                <td>
+                  <span class="cell-main">{{ order.shippingAddress.city }}</span>
+                  <span class="cell-sub">{{ order.shippingAddress.county }}</span>
+                </td>
+                <td>
+                  <span class="cell-main">{{ paymentLabel(order.payment.paymentMethod) }}</span>
+                  <span class="cell-sub">{{ price(order.payment.amount) }}</span>
+                </td>
+                <td>
+                  <div class="status-cell">
+                    <select
+                      [value]="order.status"
+                      [disabled]="updatingId() === order.id"
+                      (change)="changeStatus(order, $event)"
+                      aria-label="Order status"
+                    >
+                      @for (status of statusOptions; track status.value) {
+                        <option [value]="status.value">{{ status.label }}</option>
+                      }
+                    </select>
+                    <span [class]="badgeClass(order.status)">
+                      {{ statusLabel(order.status) }}
+                    </span>
+                  </div>
+                </td>
+                <td class="align-right price-cell">{{ price(order.payment.amount) }}</td>
+                <td class="align-right">
+                  <a [routerLink]="['/orders', order.id]" class="btn btn-ghost btn-sm">
+                    View
+                  </a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

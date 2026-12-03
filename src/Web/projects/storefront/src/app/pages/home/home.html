@@ -1,0 +1,129 @@
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">Curated in Kenya</span>
+      <h1>Good stuff.<br /><em>Honest prices.</em></h1>
+      <p class="lead">
+        Phones, home essentials and everyday finds — picked for quality, priced
+        in shillings and delivered to your door.
+      </p>
+      <div class="hero-actions">
+        <a routerLink="/products" class="btn btn-primary">Start shopping</a>
+        <a routerLink="/products" [queryParams]="{ category: 'Smart Phone' }" class="btn btn-ghost">
+          Browse phones
+        </a>
+      </div>
+      <div class="hero-proof">
+        <div><strong>M-Pesa</strong><span>Pay in seconds</span></div>
+        <div><strong>2–5 days</strong><span>Countrywide delivery</span></div>
+        <div><strong>VAT inclusive</strong><span>No surprise fees</span></div>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="visual-card visual-main">
+        <img src="/images/product-1.png" alt="" />
+        <span class="visual-tag">Editor's pick</span>
+      </div>
+      <div class="visual-card visual-small visual-top">
+        <img src="/images/product-3.png" alt="" />
+      </div>
+      <div class="visual-card visual-small visual-bottom">
+        <img src="/images/product-7.png" alt="" />
+      </div>
+      <div class="visual-note">
+        <span class="note-dot"></span>
+        <div>
+          <strong>Pay with M-Pesa</strong>
+          <span>STK prompt straight to your phone</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container category-section">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Shop by category</span>
+      <h2>Find what you need</h2>
+    </div>
+    <a routerLink="/products" class="link">View everything</a>
+  </div>
+
+  @if (loading()) {
+    <div class="category-grid">
+      @for (item of [1, 2, 3, 4, 5]; track item) {
+        <div class="category-card category-skeleton"></div>
+      }
+    </div>
+  } @else {
+    <div class="category-grid">
+      @for (category of categories(); track category) {
+        <a
+          class="category-card"
+          routerLink="/products"
+          [queryParams]="{ category }"
+        >
+          <span class="category-icon">{{ categoryIcon(category) }}</span>
+          <strong>{{ category }}</strong>
+          <small>Shop collection</small>
+        </a>
+      }
+      <a class="category-card category-card-dark" routerLink="/products">
+        <span class="category-icon">✨</span>
+        <strong>New arrivals</strong>
+        <small>Explore the full catalogue</small>
+      </a>
+    </div>
+  }
+</section>
+
+<section class="container featured-section">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">This week's shelf</span>
+      <h2>Picked for you</h2>
+    </div>
+    <a routerLink="/products" class="link">Shop all products</a>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  } @else if (loading()) {
+    <div class="loading-grid">
+      @for (item of [1, 2, 3, 4]; track item) {
+        <div class="skeleton"></div>
+      }
+    </div>
+  } @else {
+    <div class="product-grid">
+      @for (product of featured(); track product.id) {
+        <app-product-card [product]="product" />
+      } @empty {
+        <div class="empty-state">
+          <h3>No products yet</h3>
+          <p>The catalogue is empty. Check back shortly.</p>
+        </div>
+      }
+    </div>
+  }
+</section>
+
+<section class="container service-section">
+  <div class="service-card">
+    <span class="service-number">01</span>
+    <h3>Checked before it ships</h3>
+    <p>Every product is inspected and packed with care before it leaves our shelf.</p>
+  </div>
+  <div class="service-card">
+    <span class="service-number">02</span>
+    <h3>Delivery you can follow</h3>
+    <p>We deliver in Nairobi and major towns, with clear status updates at every step.</p>
+  </div>
+  <div class="service-card">
+    <span class="service-number">03</span>
+    <h3>Pay the Kenyan way</h3>
+    <p>Secure M-Pesa checkout, with card payments arriving through our payment partner.</p>
+  </div>
+</section>
